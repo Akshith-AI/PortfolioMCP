@@ -41,9 +41,9 @@ tests/
   HTTP transport, startup errors, and HTTP host/origin/body restrictions.
 - Example validation passed; `pip check` found no broken requirements.
 - Two upstream Authlib deprecation warnings remain; they did not fail testing.
-- Docker CLI is installed, but its engine is unavailable. Launching Docker did
-  not make it ready during verification. Image build/container invocation remains
-  unverified locally. CI includes an image build.
+- Docker build and runtime checks now pass locally: all eight tools, technology
+  filtering, non-root UID 10001, custom read-only mounted data, and HTTP protections.
+  CI now builds, starts, verifies, and removes the test container.
 - GitHub Actions is configured but has not run: no push is part of this request.
 - FastMCP Client compatibility is verified in memory, stdio, and loopback HTTP.
   Inspector and third-party AI client acceptance remain unverified.
@@ -81,7 +81,7 @@ pending; prompt examples alone do not satisfy those acceptance criteria.
 
 ## Remaining actions and deviations
 
-1. Start/finish Docker Desktop setup and run the documented build/container checks.
+1. Docker build/container checks are complete locally; verify them in GitHub Actions after a push.
 2. Push the committed repository when ready and check GitHub Actions results.
 3. Supply the existing website checkout and reviewed public professional data.
 4. Select a suitable host, verify pricing, and approve any costs before provisioning.
@@ -94,7 +94,7 @@ pending; prompt examples alone do not satisfy those acceptance criteria.
 Estimated completion: roughly 75% of the overall weekend MVP, based on completed
 backend, local transport testing, packaging, CI configuration, and documentation.
 This is an estimate, not a verified acceptance percentage. The definition of done
-is not yet met because deployment, personal data review, Docker runtime, website,
+is not yet met because deployment, personal data review, website,
 third-party client demonstrations, and CI execution remain unverified.
 
 Deviations: one small HTTP boundary module was added for request controls;
@@ -105,3 +105,5 @@ remain independent of AkshithSam.com, as required.
 
 All configuration is assumed public. HTTPS, proxy rate limiting, approved public
 content, and careful review of resume text remain deployment responsibilities.
+
+See [the staged implementation plan](stages.md) for stage acceptance and current blockers.

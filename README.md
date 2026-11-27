@@ -223,7 +223,7 @@ Tests exercise schema failures, empty/optional data, repository filtering, all e
 MCP tools, malformed tool input, detached data, startup failures, real stdio and
 loopback HTTP connections, and HTTP host/origin/body protections. Tests do not
 require external services or paid APIs. CI on main pushes and pull requests runs
-Python 3.12 tests, example validation, and a Docker build. CI results are only
+Python 3.12 tests, example validation, and a Docker build plus live container tool checks. CI results are only
 available after a push; a local commit does not execute GitHub Actions.
 
 ## Security and privacy
@@ -251,6 +251,21 @@ explicit. This project uses the [MIT license](LICENSE).
 Future possibilities include authenticated private profiles, GitHub sync,
 resume import, MCP resources/prompts, package distribution, and deployment
 templates. These are not implemented V1 features.
+
+## Endpoint acceptance check
+
+After starting the container or deploying, verify discovery, all eight tool results,
+and technology filtering against the expected local data:
+
+```sh
+python scripts/verify_endpoint.py http://127.0.0.1:8000/mcp
+# For your own data and deployed endpoint:
+python scripts/verify_endpoint.py https://YOUR-HOST/mcp --data data/portfolio.json
+```
+
+The checker retries connection readiness, then fails if tools or configured facts
+differ. It does not print returned professional data. See [implementation stages](docs/stages.md)
+for the remaining personal configuration, deployment, website, and acceptance work.
 
 ## Implementation status and reference documentation
 

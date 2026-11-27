@@ -17,3 +17,13 @@ jobs:
       - run: pytest -q
       - run: portfolio-mcp --validate
       - run: docker build -t portfolio-mcp .
+      - name: Start container on loopback
+        run: docker run -d --name portfolio-mcp-ci -p 127.0.0.1:8000:8000 portfolio-mcp
+      - name: Verify container MCP discovery and tools
+        run: python scripts/verify_endpoint.py http://127.0.0.1:8000/mcp
+      - name: Show container diagnostics on failure
+        if: failure()
+        run: docker logs portfolio-mcp-ci
+      - name: Remove test container
+        if: always()
+        run: docker rm -f portfolio-mcp-ci
