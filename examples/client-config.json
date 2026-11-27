@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "portfolio": {
+      "command": "/absolute/path/PortfolioMCP/.venv/bin/python",
+      "args": [
+        "-m",
+        "portfolio_mcp"
+      ],
+      "env": {
+        "PORTFOLIO_DATA_PATH": "/absolute/path/portfolio.json",
+        "MCP_TRANSPORT": "stdio"
+      }
+    }
+  }
+}

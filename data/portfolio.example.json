@@ -1,0 +1,99 @@
+{
+  "schema_version": "1.0",
+  "last_updated": "2026-11-25",
+  "profile": {
+    "name": "Alex Example",
+    "headline": "Computer Science Student",
+    "summary": "Software engineering and AI enthusiast.",
+    "location": "United States",
+    "website": "https://example.com",
+    "github": "https://github.com/example",
+    "linkedin": null
+  },
+  "education": [
+    {
+      "institution": "Example University",
+      "degree": "Bachelor of Science",
+      "field_of_study": "Computer Science",
+      "minors": [],
+      "start_date": "2023-08",
+      "end_date": "2027-04",
+      "status": "in_progress"
+    }
+  ],
+  "experience": [
+    {
+      "organization": "Example Organization",
+      "title": "Software Engineering Intern",
+      "employment_type": "Internship",
+      "start_date": "2026-05",
+      "end_date": "2026-08",
+      "description": "Worked on software systems.",
+      "achievements": [
+        "Implemented automated testing."
+      ],
+      "technologies": [
+        "Python",
+        "Git"
+      ]
+    }
+  ],
+  "skills": {
+    "programming_languages": [
+      "Python",
+      "C++",
+      "Java",
+      "SQL"
+    ],
+    "frameworks": [
+      "PyTorch",
+      "FastAPI"
+    ],
+    "developer_tools": [
+      "Git",
+      "GitHub",
+      "Docker",
+      "Linux"
+    ],
+    "domains": [
+      "Artificial Intelligence",
+      "Software Engineering"
+    ]
+  },
+  "projects": [
+    {
+      "id": "example-project",
+      "name": "Example Project",
+      "description": "A sample software project.",
+      "status": "completed",
+      "technologies": [
+        "Python",
+        "Git"
+      ],
+      "highlights": [
+        "Implemented automated unit tests."
+      ],
+      "repository_url": "https://github.com/example/project",
+      "demo_url": null
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Example Certification",
+      "issuer": "Example Organization",
+      "issue_date": "2026-11",
+      "credential_url": null
+    }
+  ],
+  "resume": {
+    "url": "https://example.com/resume.pdf",
+    "text": "Public resume content.",
+    "last_updated": "2026-11-25"
+  },
+  "contact": {
+    "email": "contact@example.com",
+    "website": "https://example.com",
+    "github": "https://github.com/example",
+    "linkedin": null
+  }
+}

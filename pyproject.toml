@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling>=1.26,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "portfolio-mcp"
+version = "0.1.0"
+description = "Make your portfolio accessible to humans and AI agents."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = ["fastmcp==2.14.7", "pydantic[email]>=2.11,<3"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "pytest-asyncio>=1,<2"]
+
+[project.scripts]
+portfolio-mcp = "portfolio_mcp.__main__:main"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
