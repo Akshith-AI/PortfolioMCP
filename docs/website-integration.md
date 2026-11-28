@@ -1,30 +1,40 @@
-# Connect with AI integration checklist
+# Add PortfolioMCP to any website
 
-Status: preparation only. No existing website repository or verified deployed
-endpoint is available in this workspace. Do not publish this placeholder snippet.
+Your website advertises an MCP endpoint; the server runs separately. This works
+with a static site, GitHub Pages, or an application framework. No chatbot widget,
+API key, or backend change to the website is required.
 
-1. Obtain the existing website checkout and inspect its framework, components,
-   styling, build commands, deployment configuration, and repository instructions.
-2. Verify a public HTTPS `/mcp` endpoint with an MCP client.
-3. Replace the placeholder below, reuse existing site components, and link the
-   repository at https://github.com/Akshith-AI/PortfolioMCP.
-4. Explain that an MCP-capable client can retrieve public professional information;
-   include appropriate current connection instructions for any client you test.
-5. Check copying in a real HTTPS browser, keyboard access, mobile layout, and the
-   site's existing checks. Obtain approval before production publication.
+## Before adding the section
 
-Adaptable markup (not a production patch):
+1. Configure your own approved public JSON and deploy the MCP server using
+   [the GitHub/deployment guide](github.md).
+2. Verify the actual HTTPS endpoint with `scripts/verify_endpoint.py`.
+3. Inspect your existing website's components, styles, build commands, and deployment
+   settings. Reuse them and keep unrelated content unchanged.
+
+Use a real endpoint such as `https://your-service.example.com/mcp`. The names below
+are placeholders; replace them before publication. A localhost URL works only on
+the computer running the demo.
+
+## HTML example
+
+Paste into the appropriate existing page and adapt styles to your site:
 
 ```html
 <section aria-labelledby="connect-ai">
   <h2 id="connect-ai">Connect with AI</h2>
-  <p>Connect an MCP-compatible AI client to my public professional portfolio.</p>
-  <code id="mcp-endpoint">https://YOUR-VERIFIED-HOST/mcp</code>
+  <p>Use an MCP-compatible AI client to explore my public professional portfolio.</p>
+  <code id="mcp-endpoint">https://YOUR-MCP-HOST/mcp</code>
   <button type="button" id="copy-mcp">Copy endpoint</button>
   <span id="copy-status" role="status"></span>
-  <p>Select Streamable HTTP in your MCP client and enter this endpoint.
-     Public information is available without a key.</p>
-  <a href="https://github.com/Akshith-AI/PortfolioMCP">PortfolioMCP source and setup</a>
+  <ol>
+    <li>Open your AI client's MCP server connection settings.</li>
+    <li>Select Streamable HTTP and paste the endpoint above.</li>
+    <li>Connect, then ask about documented experience, skills, or projects.</li>
+  </ol>
+  <p>Client support and configuration vary. This server exposes public information
+     without an API key; use a client that supports this connection type.</p>
+  <a href="https://github.com/YOUR-USERNAME/PortfolioMCP">Source and setup</a>
 </section>
 <script>
   document.getElementById('copy-mcp').addEventListener('click', async () => {
@@ -34,13 +44,55 @@ Adaptable markup (not a production patch):
       await navigator.clipboard.writeText(endpoint);
       status.textContent = 'Endpoint copied.';
     } catch {
-      status.textContent = 'Copy unavailable. Select and copy the endpoint above.';
+      status.textContent = 'Select and copy the endpoint above.';
     }
   });
 </script>
 ```
 
-Never insert personal claims from guesses. Prepare the personal JSON from reviewed
-public source material supplied by its owner. Copy the generic example into the
-ignored `data/portfolio.json`, replace every fictional record, validate, and review
-all fields before deployment. Missing facts should be null or empty where permitted.
+If your site's Content Security Policy blocks inline scripts, put the script in
+its existing JavaScript bundle or approved external file. Clipboard copying works
+in supported secure browser contexts; the displayed text remains a manual fallback.
+This section makes no calls to the MCP endpoint, so it needs no CORS configuration.
+
+## React and similar frameworks
+
+Use the same content in an existing component. Store the endpoint in your normal
+public site configuration. For React, use an `onClick` handler calling
+`navigator.clipboard.writeText(endpoint)` and state for the status message rather
+than adding document-level listeners or inline script tags. In a Next.js app-router
+project, the clipboard interaction belongs in a client component. Keep the
+endpoint visible even when clipboard access fails.
+
+Do not expose deployment secrets through frontend environment variables. The MCP
+endpoint itself is public and is safe to display.
+
+## Publish the website change through GitHub
+
+In your existing website checkout, create a branch, edit the appropriate page,
+and run its normal checks. Replace the example filename below with your site's
+actual changed files:
+
+```sh
+git switch -c add-portfolio-mcp
+git add path/to/your/page.html
+git commit -m "feat: add Connect with AI portfolio section"
+git push -u origin add-portfolio-mcp
+```
+
+Open a pull request on GitHub and review the preview deployment if available.
+After approval, merge using the website repository's normal workflow. If the site
+uses GitHub Pages, its existing publishing source or Actions workflow handles the
+website build. This does not deploy the Python MCP server.
+
+## Verify the published result
+
+- The displayed URL is your verified HTTPS endpoint, including `/mcp`.
+- Copy works over HTTPS; the manual fallback and keyboard access work.
+- The section fits mobile layouts and matches the site's styling.
+- Source and setup links point to the intended repository.
+- Your chosen MCP client discovers all eight tools using that endpoint.
+- Existing website checks and unrelated functionality still pass.
+
+The supplied snippet is an integration example, not a claim that any particular
+website or third-party AI client has been tested.

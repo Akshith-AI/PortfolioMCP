@@ -1,0 +1,12 @@
+services:
+  demo:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      MCP_TRANSPORT: http
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8000"
+      PORTFOLIO_DATA_PATH: /app/data/portfolio.example.json
+      MCP_ALLOWED_HOSTS: localhost,127.0.0.1
+      MCP_ALLOWED_ORIGINS: http://localhost:8000,http://127.0.0.1:8000

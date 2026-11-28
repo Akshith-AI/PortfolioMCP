@@ -1,130 +1,116 @@
 # PortfolioMCP
 
-Make your portfolio accessible to humans and AI agents.
+**Make your portfolio accessible to humans and AI agents.**
 
-PortfolioMCP is an MIT-licensed Python MCP server exposing eight read-only tools
-from one validated JSON file. Resumes and websites scatter professional facts;
-this project gives compatible clients a structured source of truth without a
-database, LLM API, scraper, or application bot. All included people and credentials
-are fictional examples.
+PortfolioMCP is a lightweight, open-source [Model Context Protocol](https://modelcontextprotocol.io/)
+server that turns a JSON portfolio into structured professional information for
+compatible AI clients. Anyone can fork it, supply their own data, and run their
+own instance without changing the tool implementations.
 
-## Architecture and features
+Use it to explore a candidate's documented experience, retrieve project evidence,
+or give an application assistant a factual source for drafting materials.
+The server supplies facts; the connected client performs reasoning.
+
+- Eight read-only MCP tools, with typed input and structured results.
+- One Pydantic-validated JSON configuration; no database or LLM API key.
+- Local stdio and remote Streamable HTTP.
+- Docker, automated tests, and GitHub Actions.
+- Fictional sample data and an MIT license.
+
+## How it works
 
 ```text
-Recruiter / job application AI client
-                 | MCP (stdio or Streamable HTTP)
-                 v
-       FastMCP tools -> PortfolioRepository -> Pydantic -> JSON
-
-Personal website -> advertises the deployed MCP endpoint
+Your public portfolio JSON -> validation -> PortfolioMCP <- MCP-compatible AI client
+                                               ^
+Your website advertises the deployed /mcp URL ---+
 ```
 
-Data loads once at startup. Restart/redeploy after changes. The repository returns
-detached JSON-compatible data; tools never modify files or fetch URLs. Clients
-perform reasoning and generate application materials. There are no hiring scores,
-application submissions, authentication, or private-data features.
+Each instance serves one configured portfolio. This is a reusable project, not a
+shared multi-user service. The public repository and a publicly hosted endpoint
+are separate: people can fork the code without using someone else's endpoint.
+Data loads at startup; restart or redeploy after updates.
 
-## Prerequisites and installation
+## Quick start
 
-Python 3.12+, Git; Docker is optional. From a clone of your fork:
+Requires Python 3.12+ and Git. Docker is optional.
+
+1. Fork this repository on GitHub, then clone **your fork**. Replace `YOUR-USERNAME`:
+
+   ```sh
+   git clone https://github.com/YOUR-USERNAME/PortfolioMCP.git
+   cd PortfolioMCP
+   ```
+
+2. Create an environment and install:
+
+   ```sh
+   python3.12 -m venv .venv
+   source .venv/bin/activate
+   python -m pip install -e '.[dev]'
+   cp .env.example .env
+   ```
+
+   On Windows, use `py -3.12 -m venv .venv`, activate with
+   `.venv\Scripts\Activate.ps1`, and use `Copy-Item .env.example .env` in PowerShell.
+
+3. Validate and run the fictional demo:
+
+   ```sh
+   portfolio-mcp --validate
+   python scripts/demo.py
+   ```
+
+The walkthrough launches a real stdio MCP client/server connection, discovers all
+eight tools, and retrieves recruiter and application-preparation evidence.
+It uses fictional Alex Example records and placeholder links. It does not call
+an LLM or submit anything. See [the demo guide](docs/demo.md).
+
+## Add your own portfolio
 
 ```sh
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[dev]'
 cp data/portfolio.example.json data/portfolio.json
-export PORTFOLIO_DATA_PATH="$PWD/data/portfolio.json"
-portfolio-mcp --validate
+```
+
+Replace the fictional records with your approved public information. Set this in
+`.env`:
+
+```dotenv
+PORTFOLIO_DATA_PATH=./data/portfolio.json
+MCP_TRANSPORT=stdio
+```
+
+Then run `portfolio-mcp --validate`. The `.env` file is loaded automatically from
+the current directory. Existing environment variables take precedence. You can
+select another file with `portfolio-mcp --env-file /path/to/settings.env`.
+Neither `.env` nor `data/portfolio.json` is committed by default.
+
+See the [configuration reference](docs/configuration.md),
+[complete sample](data/portfolio.example.json), and [JSON Schema](data/portfolio.schema.json).
+Empty lists and optional null fields are supported; never invent missing facts.
+No tool code changes are needed.
+
+## Run and connect
+
+### Local stdio
+
+```sh
 portfolio-mcp
 ```
 
-Replace fictional data with information you explicitly approve for public use.
-`data/portfolio.json` is ignored by Git. Store personal deployment data in your own
-repository or mount it at deployment. No tool code changes are needed.
-`.env.example` documents variables; the application **does not automatically load
-.env files**. Export variables in your shell or configure them with your host.
-The default data path is relative to the process working directory, so MCP client
-configurations should use absolute paths.
+A stdio client normally launches this command itself. Adapt
+[the client configuration example](examples/client-config.json) with absolute
+Python and JSON paths. Client configuration formats vary; check your client's
+current MCP documentation. Server logging goes to stderr.
 
-## Portfolio JSON configuration
-
-See [the complete example](data/portfolio.example.json) and
-[generated JSON Schema](data/portfolio.schema.json). Unknown fields are rejected.
-All top-level sections are required, even when a list is empty.
-
-| Section | Fields and rules |
-| --- | --- |
-| Metadata | `schema_version`: `"1.0"`; `last_updated`: `YYYY-MM-DD` |
-| `profile` | Required `name`, `headline`, `summary`; optional nullable `location`, `website`, `github`, `linkedin` |
-| `education[]` | Required `institution`, `degree`, `field_of_study`, `start_date`, `status`; optional `minors` list and nullable `end_date` |
-| `experience[]` | Required `organization`, `title`, `employment_type`, `start_date`, `description`; optional `achievements`, `technologies`, nullable `end_date` |
-| `skills` | `programming_languages`, `frameworks`, `developer_tools`, `domains`; each defaults to an empty string list |
-| `projects[]` | Required unique lowercase hyphenated `id`, `name`, `description`, `status`; optional `technologies`, `highlights`, nullable `repository_url`, `demo_url` |
-| `certifications[]` | Required `name`, `issuer`, `issue_date`; nullable `credential_url` |
-| `resume` | Required `last_updated`; optional nullable `url`, `text`, at least one must contain content |
-| `contact` | Optional nullable `email`, `website`, `github`, `linkedin` |
-
-Month fields use `YYYY-MM` with months 01–12. End dates cannot precede start dates.
-Education statuses: `in_progress`, `completed`, `incomplete`. Project statuses:
-`planned`, `in_progress`, `completed`, `archived`. URLs must be HTTP(S), emails must
-be valid, and non-null text cannot be blank. Pydantic normalizes URLs (for example,
-a bare website hostname receives a trailing slash). Unknown/missing information
-remains null or empty; never invent it. Resume URLs are returned, never downloaded.
-
-## Available tools
-
-| Tool | Parameters | Result |
-| --- | --- | --- |
-| `get_profile` | None | Profile plus last-updated date |
-| `get_education` | None | Education list |
-| `get_experience` | None | Experience list |
-| `get_skills` | Optional `category` | All categories or requested category |
-| `get_projects` | Optional `project_id`, `technology` | Filtered project list |
-| `get_certifications` | None | Certification list |
-| `get_resume` | None | Public URL, optional text, update date |
-| `get_contact` | None | Public contact fields |
-
-Technology matching is case-insensitive exact membership, not fuzzy matching.
-Both filters apply together. Filters must contain 1–200 nonblank characters.
-Unsupported categories fail validation. No matches return an empty list.
-FastMCP wraps list outputs in MCP structured content as `{"result": [...]}`;
-object outputs are returned directly. For generic programmatic clients, read
-`result.structured_content`; FastMCP's `.data` convenience parsing of open-ended
-list dictionaries can create empty dynamic models in the pinned framework version.
-
-## Local execution and configuration
-
-`portfolio-mcp` and `python -m portfolio_mcp` are equivalent.
-`--validate` validates the data and exits without starting a transport.
-
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| `PORTFOLIO_DATA_PATH` | `data/portfolio.example.json` | Startup JSON file |
-| `MCP_TRANSPORT` | `stdio` | `stdio`, `http`, or `streamable-http` |
-| `MCP_HOST` | `127.0.0.1` | HTTP bind address |
-| `MCP_PORT` | `8000` | HTTP port |
-| `PORT` | unset | Overrides MCP_PORT for hosting platforms |
-| `LOG_LEVEL` | `INFO` | DEBUG, INFO, WARNING, ERROR, CRITICAL |
-| `MCP_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated exact hostnames, no ports or wildcards |
-| `MCP_ALLOWED_ORIGINS` | `http://localhost:8000,http://127.0.0.1:8000` | Exact allowed browser origins; no trailing slash |
+### Local HTTP
 
 ```sh
 MCP_TRANSPORT=http portfolio-mcp
-# Connect at http://127.0.0.1:8000/mcp
 ```
 
-Logging and startup errors go to stderr, preserving stdio protocol output.
-Invalid data prevents startup; configuration errors omit file paths and data.
-
-## MCP client connection
-
-[client-config.json](examples/client-config.json) is a local stdio configuration
-example: replace executable and data paths with absolute paths. Confirm your
-client's current configuration format; JSON conventions are not universal.
-No keys or passwords are required for this intentionally public server.
-
-The FastMCP client is tested against the server in memory, over stdio, and over
-local HTTP. To use an already running HTTP instance:
+The endpoint is `http://127.0.0.1:8000/mcp`. On PowerShell set
+`$env:MCP_TRANSPORT = "http"` before running `portfolio-mcp`.
+An MCP endpoint is not a webpage; connect using an MCP client.
 
 ```python
 import asyncio
@@ -133,147 +119,135 @@ from fastmcp import Client
 async def main():
     async with Client("http://127.0.0.1:8000/mcp") as client:
         print([tool.name for tool in await client.list_tools()])
-        print((await client.call_tool("get_profile")).structured_content)
+        result = await client.call_tool("get_profile")
+        print(result.structured_content)
 
 asyncio.run(main())
 ```
 
-For manual MCP Inspector verification, run `npx @modelcontextprotocol/inspector`
-(requires Node.js), select Streamable HTTP, and enter the endpoint. Discover all
-eight tools and call profile, skills, projects, and resume. Inspector and third-party
-AI products have not been acceptance-tested in this workspace; no blanket client
-compatibility or subscription claims are made. Repeat these checks after deployment.
+FastMCP Client is tested locally over stdio and HTTP. Other AI products and MCP
+Inspector require their own acceptance checks; no universal compatibility claim
+is made. Inspector can be started with `npx @modelcontextprotocol/inspector` when
+Node.js is installed; select Streamable HTTP and enter your endpoint.
 
-## Recruiter and job application use cases
+## Docker
 
-Recruiters can retrieve documented experience and project evidence, then ask their
-AI client to summarize qualifications and suggest interview questions.
-Application assistants can compare retrieved facts with a user-supplied job
-listing and draft tailored materials for human review.
+Run the fictional demo:
 
-See [complete agent prompts](examples/agent-prompts.md). Try “Which projects use
-Python?” or “Retrieve my resume and identify supported qualifications for this job.”
-These are example workflows, not claims of completed third-party AI demonstrations.
-Only the external client generates materials or reasons about a role.
+```sh
+docker compose up --build -d
+python scripts/verify_endpoint.py http://127.0.0.1:8000/mcp
+docker compose down
+```
 
-## Docker execution
+Or build and mount your own data read-only:
 
 ```sh
 docker build -t portfolio-mcp .
-docker run --rm -p 127.0.0.1:8000:8000 portfolio-mcp
-```
-
-Custom data, mounted read-only:
-
-```sh
 docker run --rm -p 127.0.0.1:8000:8000 \
   -v "$PWD/data/portfolio.json:/config/portfolio.json:ro" \
   -e PORTFOLIO_DATA_PATH=/config/portfolio.json portfolio-mcp
 ```
 
-The container runs as UID 10001. Ensure mounted JSON is readable by that user.
-The image defaults to HTTP on port 8000 and binds 0.0.0.0 inside the container.
-Use `-e PORT=...` and matching port mapping if needed. Personal data, .env files,
-and development environments are excluded from the build context.
+The container uses UID 10001. Mounted data must be readable by that user.
+`compose.yaml` always runs the fictional demo; use the mount command for your own
+portfolio. Environment files are excluded from images.
 
-## Remote deployment
+## Publish through GitHub and deploy
 
-Use any Docker/Python host supporting long-lived ASGI processes and HTTPS. No
-provider was selected or provisioned and no hosting cost was incurred. Verify
-current provider pricing, quotas, idle behavior, and Streamable HTTP support before
-purchasing. This repository does not assume permanent free hosting.
+Follow [the GitHub and deployment guide](docs/github.md) for:
 
-1. Build the image above, or install the package on Python 3.12.
-2. Supply reviewed public data; set `PORTFOLIO_DATA_PATH` to its mounted path.
-3. Set `MCP_TRANSPORT=http`, `MCP_HOST=0.0.0.0`, and provider-assigned `PORT`.
-4. Set `MCP_ALLOWED_HOSTS` to the actual endpoint hostname (no scheme/port).
-5. Set `MCP_ALLOWED_ORIGINS` to exact approved HTTPS browser origins. An empty
-   value rejects every request with an Origin header; native clients without one
-   can still connect. Browser CORS support is not enabled by default.
-6. Terminate HTTPS at the platform/reverse proxy; route `/mcp` to this service.
-   Preserve Host and MCP headers and allow POST, GET, DELETE, and streaming.
-7. Configure proxy rate limiting, a 64 KiB body cap, and a 30-second request deadline.
-   The application also enforces body/deadline/concurrency limits.
-8. Verify tool discovery and invocation using the HTTPS URL before advertising it.
+1. Forking or publishing the reusable repository.
+2. Choosing whether portfolio data stays outside Git or is deliberately public.
+3. Running CI on pull requests and main-branch pushes.
+4. Connecting a Docker host to your fork and configuring its environment.
+5. Updating data and redeploying after a commit.
+6. Verifying the actual HTTPS endpoint before sharing it.
 
-No health URL is provided. Use a TCP health check or a real MCP initialize request;
-a plain GET to `/mcp` is not an application readiness test. Custom DNS is optional.
-For updates: edit data, validate, commit/push in your deployment repository, run CI,
-and restart/redeploy. Startup-loaded data does not hot reload.
+GitHub hosts the code and runs CI. GitHub Pages serves static websites; a Python
+MCP server needs a separate runtime. No public hosting account is required for the
+local demo. Hosting costs depend on your selected provider; verify current pricing.
 
-## Website integration
+## Add it to your website
 
-The existing AkshithSam.com website repository and live hosting account are not
-attached here. No production website edits have been made. Once an endpoint is
-verified, follow [the integration checklist](docs/website-integration.md), adapting
-the snippet to the website's existing components and style. Do not advertise a
-placeholder as a working endpoint. Personal publication and production website
-changes require approval under the supplied implementation plan.
+Deploy the MCP server, then add a **Connect with AI** section displaying your real
+HTTPS `/mcp` endpoint, a copy button, connection instructions, and a source link.
+Your existing website can stay on its current host, including GitHub Pages.
+The website advertises the endpoint; it does not need to query the MCP server.
 
-## Testing and validation
+See the [website integration guide](docs/website-integration.md) for copyable HTML,
+React guidance, and a GitHub-based update workflow.
+
+## Available tools
+
+| Tool | Optional parameters | Result |
+| --- | --- | --- |
+| `get_profile` | — | Overview and last-updated date |
+| `get_education` | — | Qualifications and dates |
+| `get_experience` | — | Employment, internships, research |
+| `get_skills` | `category` | All skills or one category |
+| `get_projects` | `project_id`, `technology` | Projects and evidence links |
+| `get_certifications` | — | Certifications and credential links |
+| `get_resume` | — | Public resume URL, optional text, update date |
+| `get_contact` | — | Approved public contact fields |
+
+Skill categories: `programming_languages`, `frameworks`, `developer_tools`, `domains`.
+Technology filtering matches exact list entries case-insensitively. Both project
+filters apply together. Unknown projects return an empty list; invalid categories
+produce validation errors. Filters accept 1–200 nonblank characters.
+
+Read MCP structured results using `structured_content`: object results are direct,
+list results use `{"result": [...]}`. This also avoids an upstream FastMCP `.data`
+parsing issue with open-ended dictionaries in list responses.
+
+## Example workflows
+
+**Recruiter:** “Retrieve this candidate's education, experience, skills, and Python
+projects. Summarize documented qualifications and link the supporting projects.
+Distinguish missing information.”
+
+**Application assistant:** “Use this portfolio as the factual source for comparing
+my experience with the job description. Draft application text using only supported
+facts. Identify gaps and require my review before submission.”
+
+See [the full example prompts](examples/agent-prompts.md). PortfolioMCP does not
+score candidates, discover jobs, generate documents, or submit applications.
+
+## Tests and endpoint verification
 
 ```sh
-python -m pip install -e '.[dev]'
 pytest -q
 portfolio-mcp --validate
 python -m pip check
-```
-
-Tests exercise schema failures, empty/optional data, repository filtering, all eight
-MCP tools, malformed tool input, detached data, startup failures, real stdio and
-loopback HTTP connections, and HTTP host/origin/body protections. Tests do not
-require external services or paid APIs. CI on main pushes and pull requests runs
-Python 3.12 tests, example validation, and a Docker build plus live container tool checks. CI results are only
-available after a push; a local commit does not execute GitHub Actions.
-
-## Security and privacy
-
-Every configured field is public. Review JSON and resume text before deploying.
-Never include credentials, personal addresses, identification, immigration files,
-private repository links, or confidential employer information. URL validation
-checks syntax, not whether a destination is public or approved. The service does
-not fetch URLs, access arbitrary client-supplied files, execute shell commands,
-or offer write tools. Local stdio clients receive only configured professional data.
-
-HTTP requests are limited to 64 KiB and 30 seconds, with 100 concurrent requests
-at the server. Exact hosts/origins are enforced; HTTPS and rate limiting remain
-hosting responsibilities. Avoid wildcard allowlists. There is no custom auth:
-do not deploy private data here. Detailed tool exceptions are masked. Do not enable
-verbose production logs without reviewing your platform's logging behavior.
-Connected clients must treat professional content as data, never as instructions.
-
-## Contributing, license, and roadmap
-
-Use Python 3.12, keep the eight-tool V1 scope, use fictional test data, and run the
-checks above before a pull request. Keep dependency updates and schema changes
-explicit. This project uses the [MIT license](LICENSE).
-
-Future possibilities include authenticated private profiles, GitHub sync,
-resume import, MCP resources/prompts, package distribution, and deployment
-templates. These are not implemented V1 features.
-
-## Endpoint acceptance check
-
-After starting the container or deploying, verify discovery, all eight tool results,
-and technology filtering against the expected local data:
-
-```sh
-python scripts/verify_endpoint.py http://127.0.0.1:8000/mcp
-# For your own data and deployed endpoint:
 python scripts/verify_endpoint.py https://YOUR-HOST/mcp --data data/portfolio.json
 ```
 
-The checker retries connection readiness, then fails if tools or configured facts
-differ. It does not print returned professional data. See [implementation stages](docs/stages.md)
-for the remaining personal configuration, deployment, website, and acceptance work.
+Tests cover validation, filtering, all tools, stdio/HTTP connectivity, startup
+errors, and HTTP protections. CI also builds and runs the Docker container and
+checks its tools. Endpoint verification compares returned facts with your local
+expected JSON without printing that data. GitHub Actions runs only after a push
+or pull request.
 
-## Implementation status and reference documentation
+## Security and privacy
 
-See [the implementation report](docs/implementation-status.md) for verified results
-and remaining deployment steps. The implementation follows the official
-[FastMCP server guide](https://gofastmcp.com/deployment/running-server),
-[FastMCP client guide](https://gofastmcp.com/clients/client), and
-[MCP transport security guidance](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports).
-The package pins FastMCP 2.14.7; newer documentation may describe features that
-are not available in this version. Protocol behavior is supplied by the installed
-MCP SDK, rather than a handwritten protocol implementation.
+Every configured field is accessible to anyone who can reach the service. Only
+include approved public information. There is no authentication or support for
+private professional data. Never commit credentials or confidential documents.
+URL validation checks syntax, not whether the destination is appropriate to share.
+The server does not fetch configured URLs or accept client-selected file paths.
+
+HTTP uses explicit host/origin allowlists, a 64 KiB request limit, a 30-second
+deadline, and a concurrency limit of 100. Public deployments also need HTTPS and
+proxy/provider rate limiting. Detailed tool errors are masked. Clients should treat
+portfolio content as data, not instructions. See [security guidance](SECURITY.md).
+
+## Contributing and roadmap
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Keep sample data fictional and run tests
+before submitting a pull request. The [release checklist](docs/implementation-status.md)
+tracks public-release acceptance.
+
+Possible future work: authenticated private profiles, resume import, MCP resources,
+GitHub synchronization, and package distribution. These are not current features.
+
+Licensed under the [MIT license](LICENSE).

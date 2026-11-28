@@ -1,109 +1,44 @@
-# Implementation report
+# Public release checklist
 
-Prepared November 25, 2026. This report distinguishes completed local work from
-release acceptance tasks that require external access.
+The reusable implementation uses fictional examples and is independent of any
+personal website. A working local demo is not a hosted public service.
 
-## Completed functionality and architecture
+## Verified locally
 
-Python 3.12 package, Pydantic schema and exported JSON Schema, startup-loaded JSON
-repository, and eight read-only FastMCP tools. There is no database, LLM API,
-scraping, live GitHub integration, or application submission. Configurable stdio
-and Streamable HTTP use the framework's supported transports. A small HTTP
-boundary enforces host/origin allowlists, a 64 KiB body limit, and 30-second deadline.
-The ASGI server limits concurrency to 100. The Docker image runs as a non-root user.
+- Pydantic portfolio validation and eight read-only MCP tools.
+- Local stdio and Streamable HTTP connections.
+- Docker image build, non-root runtime, custom read-only data mount.
+- HTTP host/origin/body protections.
+- Fictional walkthrough over stdio and Docker HTTP.
 
-Tools: get_profile, get_education, get_experience, get_skills, get_projects,
-get_certifications, get_resume, get_contact.
+## Public onboarding verification
 
-```text
-.github/workflows/ci.yml
-.dockerignore  .env.example  .gitignore
-Dockerfile  LICENSE  README.md  pyproject.toml
-data/
-  portfolio.example.json
-  portfolio.schema.json
-docs/
-  implementation-status.md
-  website-integration.md
-examples/
-  agent-prompts.md
-  client-config.json
-src/portfolio_mcp/
-  __init__.py  __main__.py  models.py  repository.py  server.py  http.py
-tests/
-  conftest.py  test_models.py  test_repository.py  test_tools.py  test_transports.py
-```
+- 29 automated tests pass, including .env loading, explicit file selection, and
+  environment-variable precedence.
+- Example validation and dependency checks pass.
+- Current default Docker image builds successfully.
+- A separate image built with PORTFOLIO_FILE serving custom fictional public JSON
+  passes all eight tool checks and technology filtering.
+- Local documentation links resolve; .env is ignored by Git and excluded from images.
+- GitHub publication, remote CI results, and public hosting are not yet verified.
 
-## Verification
+## Before publishing a release
 
-- 25 automated tests passed locally on Python 3.12, covering schema validation,
-  malformed/missing files, filters, empty data, all tools, real stdio and loopback
-  HTTP transport, startup errors, and HTTP host/origin/body restrictions.
-- Example validation passed; `pip check` found no broken requirements.
-- Two upstream Authlib deprecation warnings remain; they did not fail testing.
-- Docker build and runtime checks now pass locally: all eight tools, technology
-  filtering, non-root UID 10001, custom read-only mounted data, and HTTP protections.
-  CI now builds, starts, verifies, and removes the test container.
-- GitHub Actions is configured but has not run: no push is part of this request.
-- FastMCP Client compatibility is verified in memory, stdio, and loopback HTTP.
-  Inspector and third-party AI client acceptance remain unverified.
+- Run all automated tests and example validation on Python 3.12.
+- Build and verify the current Docker image.
+- Review tracked files and Git history for private data and credentials.
+- Push and confirm GitHub Actions passes.
+- Review README, configuration, GitHub, and website integration guides.
+- Choose a version and create a GitHub release when ready.
 
-## Local and Docker execution
+## Before advertising a public instance
 
-See README for complete installation and environment settings. After activating
-`.venv`, run `portfolio-mcp --validate`, then `portfolio-mcp` for stdio or
-`MCP_TRANSPORT=http portfolio-mcp` for HTTP at http://127.0.0.1:8000/mcp.
+- Review every field in the selected public JSON.
+- Choose a host and confirm current costs and runtime compatibility.
+- Configure HTTPS, explicit hosts/origins, and proxy rate limits.
+- Verify all eight tools against expected data at the actual HTTPS URL.
+- Test the desired MCP client; test the website copy button if a site links to it.
 
-When Docker is ready, run `docker build -t portfolio-mcp .` and
-`docker run --rm -p 127.0.0.1:8000:8000 portfolio-mcp`.
-
-## Deployment, website, and personal configuration
-
-No public HTTPS endpoint has been deployed. No hosting provider or paid plan has
-been selected. Monthly local software/service fees are $0 excluding existing
-hardware/network costs; hosted monthly cost is undetermined until a provider is
-chosen and its current pricing verified. No new costs were incurred.
-
-The workspace contains the generic implementation repository, with remote
-https://github.com/Akshith-AI/PortfolioMCP.git. No website checkout or approved
-personal resume/data is attached. A search outside the project was restricted by
-macOS file access. No personal facts were invented or publicly published.
-
-A website integration checklist, accessible copy-button markup, and instructions
-are prepared in website-integration.md. They are not a tested patch to the existing
-website. Production changes require the approval specified in the original plan.
-A personal configuration should be prepared from supplied approved sources in
-ignored data/portfolio.json or a separate deployment repository.
-
-Recruiter and application-agent prompts are supplied, and tool retrieval is tested.
-Actual AI-generated workflow demonstrations and deployed endpoint acceptance are
-pending; prompt examples alone do not satisfy those acceptance criteria.
-
-## Remaining actions and deviations
-
-1. Docker build/container checks are complete locally; verify them in GitHub Actions after a push.
-2. Push the committed repository when ready and check GitHub Actions results.
-3. Supply the existing website checkout and reviewed public professional data.
-4. Select a suitable host, verify pricing, and approve any costs before provisioning.
-5. Deploy public data only after review; verify HTTPS tool discovery and invocation.
-6. Adapt the website section, test copy behavior and existing site checks, and obtain
-   approval before production publication.
-7. Complete MCP Inspector and selected AI-client acceptance checks and demonstrate
-   recruiter/application workflows using only supported configured facts.
-
-Estimated completion: roughly 75% of the overall weekend MVP, based on completed
-backend, local transport testing, packaging, CI configuration, and documentation.
-This is an estimate, not a verified acceptance percentage. The definition of done
-is not yet met because deployment, personal data review, website,
-third-party client demonstrations, and CI execution remain unverified.
-
-Deviations: one small HTTP boundary module was added for request controls;
-provider-specific deployment was deferred until hosting access and cost decisions
-are available. Personal profile publication and production website work were not
-performed without the required sources, access, and approval. Core data and tools
-remain independent of AkshithSam.com, as required.
-
-All configuration is assumed public. HTTPS, proxy rate limiting, approved public
-content, and careful review of resume text remain deployment responsibilities.
-
-See [the staged implementation plan](stages.md) for stage acceptance and current blockers.
+No public endpoint, release publication, or third-party AI-client acceptance is
+implied by these local checks. The GitHub workflow validates and tests containers;
+it does not deploy production hosting automatically.

@@ -9,7 +9,7 @@ description = "Make your portfolio accessible to humans and AI agents."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
-dependencies = ["fastmcp==2.14.7", "pydantic[email]>=2.11,<3"]
+dependencies = ["fastmcp==2.14.7", "pydantic[email]>=2.11,<3", "python-dotenv>=1.2,<2"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "pytest-asyncio>=1,<2"]

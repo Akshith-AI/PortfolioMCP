@@ -3,14 +3,24 @@ import argparse
 import logging
 import os
 import sys
+from pathlib import Path
+from dotenv import load_dotenv
 from .repository import ConfigurationError, PortfolioRepository
 from .server import create_server
 
 def main():
     parser = argparse.ArgumentParser(description="Public read-only portfolio MCP server")
     parser.add_argument("--validate", action="store_true", help="Validate configured JSON and exit")
+    parser.add_argument("--env-file", type=Path, help="Load a specific environment file instead of ./.env")
     args = parser.parse_args()
     try:
+        env_file = args.env_file if args.env_file is not None else Path.cwd() / ".env"
+        if args.env_file is not None and not env_file.is_file():
+            raise ConfigurationError("Specified environment file does not exist or is not a file")
+        try:
+            load_dotenv(env_file, override=False)
+        except (OSError, UnicodeError):
+            raise ConfigurationError("Cannot read environment file; check encoding and permissions") from None
         level = os.getenv("LOG_LEVEL", "INFO").upper()
         if level not in {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}:
             raise ConfigurationError("LOG_LEVEL must be DEBUG, INFO, WARNING, ERROR, or CRITICAL")
