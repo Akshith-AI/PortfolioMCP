@@ -168,6 +168,13 @@ GitHub hosts the code and runs CI. GitHub Pages serves static websites; a Python
 MCP server needs a separate runtime. No public hosting account is required for the
 local demo. Hosting costs depend on your selected provider; verify current pricing.
 
+### Optional hosted fictional demo
+
+A [Render Blueprint](render.yaml) is included for the fictional demo. Follow
+[the Render setup guide](docs/render-demo.md) to connect your repository, review
+Free-plan usage limits, and verify the assigned HTTPS endpoint. Applying it needs
+your hosting account; adding this file does not deploy a service.
+
 ## Add it to your website
 
 Deploy the MCP server, then add a **Connect with AI** section displaying your real
