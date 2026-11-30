@@ -20,7 +20,10 @@ personal website. A working local demo is not a hosted public service.
 - A separate image built with PORTFOLIO_FILE serving custom fictional public JSON
   passes all eight tool checks and technology filtering.
 - Local documentation links resolve; .env is ignored by Git and excluded from images.
-- GitHub publication, remote CI results, and public hosting are not yet verified.
+- The GitHub repository is public and CI passed after the five-commit history rewrite.
+- MCP Inspector CLI 2.17.0 is tested with Node 24.22.3 against stdio and local HTTP.
+- The Sample User static portfolio has a manual GitHub Pages publishing workflow.
+- Public HTTPS hosting of the Python MCP server remains separate and unverified.
 
 ## Before publishing a release
 
@@ -39,6 +42,7 @@ personal website. A working local demo is not a hosted public service.
 - Verify all eight tools against expected data at the actual HTTPS URL.
 - Test the desired MCP client; test the website copy button if a site links to it.
 
-No public endpoint, release publication, or third-party AI-client acceptance is
-implied by these local checks. The GitHub workflow validates and tests containers;
-it does not deploy production hosting automatically.
+MCP Inspector acceptance establishes protocol discovery and configured tool results;
+it does not establish compatibility with every AI product. The CI workflow validates
+and tests containers. The separate manual Pages workflow deploys only demo-site/,
+not the Python server. See the GitHub Releases page for published release status.

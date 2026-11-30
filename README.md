@@ -65,6 +65,26 @@ eight tools, and retrieves recruiter and application-preparation evidence.
 It uses fictional Alex Example records and placeholder links. It does not call
 an LLM or submit anything. See [the demo guide](docs/demo.md).
 
+## Browser demo website
+
+A standalone demo site lives in [`demo-site/`](demo-site/README.md), with separate
+HTML, CSS, and JavaScript files. Preview it without installing frontend dependencies:
+
+```sh
+python3.12 -m http.server 8080 --bind 127.0.0.1 --directory demo-site
+```
+
+Open http://127.0.0.1:8080 to view a plain personal portfolio for **Sample User**.
+It includes About, Projects, Experience, Education, Skills, Contact, and an optional
+Connect with AI section. Names and external links are fictional placeholders. The
+website is static and separate from the server JSON; hosting the website does not
+host or start the Python MCP endpoint.
+
+To publish this static portfolio with GitHub Pages, enable Pages with the GitHub
+Actions source and run **Publish portfolio demo** from the Actions tab. The workflow
+is manual so forks do not publish automatically. The Python endpoint still needs
+separate hosting. See [release notes](docs/releases.md) for v0.1.0 scope and limits.
+
 ## Add your own portfolio
 
 ```sh
